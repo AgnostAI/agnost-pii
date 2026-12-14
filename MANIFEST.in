@@ -1,0 +1,6 @@
+include README.md LICENSE THIRD_PARTY_LICENSES.md
+prune tests
+prune benchmark
+prune js
+prune docs
+prune _internal

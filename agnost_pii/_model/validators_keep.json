@@ -1,0 +1,16 @@
+{
+ "keep": [
+  "email",
+  "key_prefix",
+  "jwt",
+  "iban",
+  "spoken_digits",
+  "card",
+  "ipv4",
+  "cred_url",
+  "ssn",
+  "mac",
+  "kv_secret",
+  "last4_field"
+ ]
+}

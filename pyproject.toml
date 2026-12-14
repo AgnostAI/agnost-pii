@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agnost-pii"
+version = "0.5.2"
+description = "A 32M-parameter PII redactor for AI-agent traces: token-classification model + deterministic validators, OpenTelemetry integration, and reversible pseudonymization."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_LICENSES.md"]
+authors = [{ name = "Agnost Tech Inc" }]
+requires-python = ">=3.11"
+keywords = ["pii", "redaction", "privacy", "opentelemetry", "llm", "ai-agents", "pseudonymization"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Security",
+    "Topic :: Text Processing :: Linguistic",
+]
+dependencies = [
+    "torch>=2.15",
+    "transformers>=5.22",
+    "huggingface_hub>=0.25",
+    "cryptography>=41.0",
+    "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+otel = ["opentelemetry-api>=1.46", "opentelemetry-sdk>=1.46"]
+onnx = ["onnxruntime>=1.32"]
+
+[project.scripts]
+agnost-pii = "agnost_pii.__main__:main"
+
+[project.urls]
+Homepage = "https://huggingface.co/AgnostAI/agnost-pii"
+"Model weights" = "https://huggingface.co/AgnostAI/agnost-pii"
+"npm package" = "https://www.npmjs.com/package/agnost-pii"
+
+[tool.setuptools]
+packages = ["agnost_pii", "agnost_pii.otel", "agnost_pii._model"]
+
+[tool.setuptools.package-data]
+"agnost_pii._model" = ["validators_keep.json"]

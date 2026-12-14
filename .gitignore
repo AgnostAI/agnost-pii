@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+build/
+dist/
+.pytest_cache/
+
+# Node
+node_modules/
+
+# Secrets
+.env
+
+# Benchmark outputs and locally built eval data
+benchmark/results/
+benchmark/models/
+benchmark/data/eval_set.jsonl
+
+# Local-only working files
+_internal/
