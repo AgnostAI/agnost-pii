@@ -6,8 +6,12 @@ your machine.
 
 Same model and detection logic as the Python package
 ([`pip install agnost-pii`](https://pypi.org/project/agnost-pii/)), tested
-span-for-span against it. Model card and benchmark:
-[huggingface.co/AgnostAI/agnost-pii](https://huggingface.co/AgnostAI/agnost-pii).
+span-for-span against it.
+
+**Website, docs and live demo: [pii.agnost.ai](https://pii.agnost.ai)** ·
+[Docs](https://pii.agnost.ai/docs/) · [Benchmark](https://pii.agnost.ai/benchmark/) ·
+[Source on GitHub](https://github.com/AgnostAI/agnost-pii) ·
+[Model on Hugging Face](https://huggingface.co/AgnostAI/agnost-pii)
 
 ## Install
 

@@ -20,3 +20,6 @@ benchmark/data/eval_set.jsonl
 
 # Local-only working files
 _internal/
+
+# Cloudflare Wrangler local state
+.wrangler/

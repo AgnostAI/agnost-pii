@@ -34,7 +34,10 @@ onnx = ["onnxruntime>=1.32"]
 agnost-pii = "agnost_pii.__main__:main"
 
 [project.urls]
-Homepage = "https://huggingface.co/AgnostAI/agnost-pii"
+Homepage = "https://pii.agnost.ai"
+Documentation = "https://pii.agnost.ai/docs/"
+Source = "https://github.com/AgnostAI/agnost-pii"
+Issues = "https://github.com/AgnostAI/agnost-pii/issues"
 "Model weights" = "https://huggingface.co/AgnostAI/agnost-pii"
 "npm package" = "https://www.npmjs.com/package/agnost-pii"
 

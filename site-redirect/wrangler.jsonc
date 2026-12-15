@@ -1,0 +1,14 @@
+// 301 redirect for opensourcepiiredactor.com, which lives in a different
+// Cloudflare account from agnost.ai. Deploy: npx wrangler deploy (from this directory).
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "opensourcepiiredactor-redirect",
+  "account_id": "6634d4729f192af6525d6f0a36eb25cb",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "routes": [
+    { "pattern": "opensourcepiiredactor.com", "custom_domain": true },
+    { "pattern": "www.opensourcepiiredactor.com", "custom_domain": true }
+  ],
+  "workers_dev": false
+}

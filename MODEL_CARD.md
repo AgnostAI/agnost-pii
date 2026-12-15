@@ -29,6 +29,9 @@ finds names, emails, phone numbers, addresses, ID numbers, secrets, online
 identifiers and birth dates in tool-call arguments, SQL results, stack traces,
 `.env` dumps and transcripts. It runs on CPU, inside your own pipeline.
 
+**Website, docs and live demo: [pii.agnost.ai](https://pii.agnost.ai)** ·
+[Benchmark](https://pii.agnost.ai/benchmark/) · [Source on GitHub](https://github.com/AgnostAI/agnost-pii)
+
 Agnost PII fine-tunes
 [`jhu-clsp/ettin-encoder-32m`](https://huggingface.co/jhu-clsp/ettin-encoder-32m)
 for BIOES token classification over eight categories. The `agnost-pii`

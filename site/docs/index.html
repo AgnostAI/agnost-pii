@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs · Agnost PII</title>
+<meta name="description" content="Install agnost-pii, redact text and tool-call JSON, add the OpenTelemetry span processor, configure field rules, run offline and pseudonymize values.">
+<link rel="canonical" href="https://pii.agnost.ai/docs/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0f0f0f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Agnost PII">
+<meta property="og:title" content="Agnost PII docs">
+<meta property="og:description" content="Install agnost-pii, redact text and tool-call JSON, add the OpenTelemetry span processor, configure field rules, run offline and pseudonymize values.">
+<meta property="og:url" content="https://pii.agnost.ai/docs/">
+<meta property="og:image" content="https://pii.agnost.ai/og-docs.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Agnost PII docs">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Agnost PII docs">
+<meta name="twitter:description" content="Install agnost-pii, redact text and tool-call JSON, add the OpenTelemetry span processor, configure field rules, run offline and pseudonymize values.">
+<meta name="twitter:image" content="https://pii.agnost.ai/og-docs.png">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="sitemap" type="application/xml" href="../sitemap.xml">
+<link rel="preload" href="../fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/geist-mono-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css?v=18">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Agnost PII documentation", "url": "https://pii.agnost.ai/docs/", "about": "PII redaction for AI agent traces", "author": {"@type": "Organization", "name": "Agnost AI", "url": "https://agnost.ai"}, "publisher": {"@type": "Organization", "name": "Agnost AI", "url": "https://agnost.ai"}}</script>
+</head>
+<body>
+<header class="wrap wrap-wide nav">
+  <div class="brand-wrap">
+    <a class="brand" href="../">agnost<span>/</span>pii</a>
+    <a class="brand-by" href="https://agnost.ai" title="Agnost AI, backed by Y Combinator (S26)">by <b>Agnost AI</b><span class="yc-y" aria-hidden="true">Y</span><span class="yc-batch-sm">S26</span></a>
+  </div>
+  <nav>
+    <a href="../benchmark/">Benchmark</a>
+    <a href="../#examples">Examples</a>
+    <a href="../#try">Try it</a>
+    <a href="./" aria-current="page">Docs</a>
+    <a class="nav-gh" href="https://github.com/AgnostAI/agnost-pii"><svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+  </nav>
+</header>
+
+<div class="wrap wrap-wide page">
+  <aside class="toc" aria-label="On this page">
+    <p>Docs</p>
+    <a href="#install">Install</a>
+    <a href="#quickstart">Quickstart</a>
+    <a href="#redacted">What gets redacted</a>
+    <a href="#json">Tool calls and JSON</a>
+    <a href="#otel">OpenTelemetry</a>
+    <a href="#config">Configuration</a>
+    <a href="#offline">Offline installs</a>
+    <a href="#pseudonymization">Pseudonymization</a>
+    <a href="#limitations">Limitations</a>
+    <a href="#more">More</a>
+  </aside>
+
+  <main class="prose">
+    <h1 class="page-title">Docs</h1>
+    <p class="lede">agnost-pii redacts PII from agent traces inside your own process, before anything reaches your observability vendor or logs. The Python and TypeScript packages share one model and one set of detection rules, and produce the same spans.</p>
+
+    <h2 id="install">Install</h2>
+<pre class="code solo" data-lang="sh"><code>pip install agnost-pii             # Python 3.11+, pulls in PyTorch
+pip install "agnost-pii[otel]"     # + OpenTelemetry span processor
+npm install agnost-pii             # Node 18+, ESM only</code></pre>
+    <p>The model (about 130 MB) downloads from Hugging Face on first use and is cached locally: <code>~/.cache/huggingface</code> for Python, <code>~/.cache/agnost-pii</code> for Node. No account or token is needed. After that, everything runs offline.</p>
+
+    <h2 id="quickstart">Quickstart</h2>
+    <h3>Python</h3>
+<pre class="code solo" data-lang="py"><code>from agnost_pii import Redactor
+
+r = Redactor()
+masked, spans = r.redact("Email john.smith@example.com or call 555-0100.")
+print(masked)  # Email [EMAIL_1] or call [PHONE_1].
+print(spans)   # [(6, 28, 'EMAIL'), (37, 45, 'PHONE')]</code></pre>
+    <h3>TypeScript</h3>
+<pre class="code solo" data-lang="ts"><code>import { Redactor } from "agnost-pii";
+
+const r = new Redactor();
+await r.init(); // loads the model once
+const { redactedText, spans } = await r.redact("Email john@example.com or call 555-0100.");
+// redactedText: "Email [EMAIL_1] or call [PHONE_1]."
+// spans:        [[6, 22, "EMAIL"], [31, 39, "PHONE"]]   (start, end, category)</code></pre>
+    <p>The same value gets the same placeholder number everywhere in the input. To get a confidence for each span, pass <code>return_scores=True</code> in Python or <code>redact(text, "[{cat}_{n}]", true)</code> in TypeScript. Validator matches always score 1.0.</p>
+
+    <h2 id="redacted">What gets redacted</h2>
+    <div class="table-scroll">
+      <table class="cats">
+        <thead><tr><th>Category</th><th>Placeholder</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td>NAME</td><td><code>[NAME_1]</code></td><td>Person names, full or partial, including email display names and git authors</td></tr>
+          <tr><td>EMAIL</td><td><code>[EMAIL_1]</code></td><td>Email addresses, including obfuscated forms like <code>john dot smith at gmail dot com</code></td></tr>
+          <tr><td>PHONE</td><td><code>[PHONE_1]</code></td><td>Phone numbers, including spoken digits and extensions</td></tr>
+          <tr><td>ADDRESS</td><td><code>[ADDRESS_1]</code></td><td>Street addresses and postcodes</td></tr>
+          <tr><td>ID_NUMBER</td><td><code>[ID_1]</code></td><td>Government, tax, passport, licence and medical-record numbers; bank and account numbers, IBANs, routing numbers and cards; customer and employee IDs that identify a person</td></tr>
+          <tr><td>SECRET</td><td><code>[SECRET_1]</code></td><td>Passwords, API keys, bearer tokens, cookies, session IDs, JWTs, private keys, PINs, CVVs and credentials inside connection strings</td></tr>
+          <tr><td>ONLINE_ID</td><td><code>[ONLINE_ID_1]</code></td><td>Usernames and handles used as a person, IP and MAC addresses, URLs of personal profiles or pages</td></tr>
+          <tr><td>DOB</td><td><code>[DOB_1]</code></td><td>Dates of birth and dates tied to a person's private event</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Never redacted</h3>
+    <ul>
+      <li>Organisation names; cities, states or countries on their own</li>
+      <li>Generic dates, times and timestamps; ages, genders and job titles</li>
+      <li>Trace, span, request, run and idempotency IDs; UUIDs and hashes with no personal meaning; git SHAs</li>
+      <li>Model, tool and function names, service hostnames, file paths and versions</li>
+      <li>Prices, token counts, latencies, HTTP status codes, order and SKU references</li>
+      <li>Code identifiers and environment variable names, even when they contain words like <code>token</code> or <code>password</code></li>
+    </ul>
+    <p>Every occurrence of a detected value is redacted, not just the first. Detection combines the model with deterministic validators: Luhn-valid card numbers, mod-97 IBANs, SSN and JWT shapes, <code>scheme://user:pass@host</code> credentials, <code>password=</code> and <code>token=</code> values, and about 20 API-key prefix families (<code>sk-</code>, <code>AKIA</code>, <code>ghp_</code>, Stripe, Slack, npm, PyPI, GCP). <a href="https://github.com/AgnostAI/agnost-pii/blob/main/docs/POLICY.md">Full redaction policy</a></p>
+
+    <h2 id="json">Tool calls and JSON</h2>
+    <p><code>redact_value()</code> (<code>redactValue()</code> in TypeScript) walks dicts, lists and JSON-encoded strings, such as the <code>arguments</code> string of an OpenAI or Anthropic tool call. The result keeps the same structure and stays valid JSON, and numbering is shared across the whole value.</p>
+<pre class="code solo" data-lang="py"><code>msg = {"role": "assistant", "tool_calls": [{"id": "call_8f2k1x", "function": {
+    "name": "lookup", "arguments": '{"user_id": "u_8812", "email": "john@example.com"}'}}]}
+r.redact_value(msg)
+# {'role': 'assistant', 'tool_calls': [{'id': 'call_8f2k1x', 'function': {'name': 'lookup',
+#   'arguments': '{"user_id": "[ID_1]", "email": "[EMAIL_1]"}'}}]}</code></pre>
+    <p>Field names decide first:</p>
+    <ul>
+      <li><b>Kept:</b> system IDs and metrics such as <code>tool_call_id</code>, <code>response_id</code>, <code>tokens.input</code> and durations, when the value looks like an ID or a number.</li>
+      <li><b>Redacted in full:</b> person fields such as <code>user_id</code>, <code>customer_id</code>, <code>email</code>, <code>phone</code>, <code>first_name</code>, <code>username</code> and <code>ip_address</code>.</li>
+      <li><b>Never kept:</b> a value a deterministic validator flags (a card, email, JWT or API key), whatever its field.</li>
+      <li><b>Everything else</b> goes to the model.</li>
+    </ul>
+    <p>For a single value, pass its field name: <code>r.redact("u_8812", field="user_id")</code>.</p>
+
+    <h2 id="otel">OpenTelemetry</h2>
+    <p>Wrap the processor that exports your spans. Spans are queued and redacted on a background thread, so ending a span never blocks your application, and nothing reaches the exporter until it has been redacted.</p>
+<pre class="code solo" data-lang="py"><code>from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
+from agnost_pii.otel import PIIRedactingSpanProcessor
+
+provider = TracerProvider()
+provider.add_span_processor(PIIRedactingSpanProcessor(next_processor=BatchSpanProcessor(exporter)))</code></pre>
+<pre class="code solo" data-lang="ts"><code>import { BasicTracerProvider, BatchSpanProcessor } from "@opentelemetry/sdk-trace-base";
+import { PIIRedactingSpanProcessor } from "agnost-pii/otel";
+
+const provider = new BasicTracerProvider({
+  spanProcessors: [await PIIRedactingSpanProcessor.create({ next: new BatchSpanProcessor(exporter) })],
+});</code></pre>
+    <ul>
+      <li><b>What's redacted:</b> span attributes, event attributes and status messages. Structural attributes (<code>gen_ai.usage.*</code>, <code>http.status_code</code>, <code>service.*</code>) are left alone.</li>
+      <li><b>Fails closed:</b> if redaction raises, values become <code>[REDACTION_FAILED]</code> instead of being exported.</li>
+      <li><b>Overflow:</b> if the queue is full, values are masked the same way and the span is forwarded, or the span is dropped. A raw value is never forwarded.</li>
+      <li><b>Monitoring:</b> <code>processor.stats()</code> returns spans processed, redactions by category, failures, overflow counts, queue depth and latency.</li>
+    </ul>
+    <div class="table-scroll">
+      <table class="opts">
+        <thead><tr><th>Python</th><th>TypeScript</th><th>Default</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>next_processor</code></td><td><code>next</code></td><td>required</td><td>Processor that receives spans after redaction</td></tr>
+          <tr><td><code>redactor</code></td><td><code>redactor</code></td><td>new <code>Redactor</code></td><td>Share one configured redactor</td></tr>
+          <tr><td><code>mode</code></td><td><code>mode</code></td><td><code>"mask"</code></td><td><code>"pseudonymize"</code> swaps in consistent fakes (needs a <code>PseudonymizingRedactor</code>)</td></tr>
+          <tr><td><code>session_id_fn</code></td><td><code>sessionIdFn</code></td><td>trace ID</td><td>Scope of consistency for pseudonymization</td></tr>
+          <tr><td><code>redact_span_name</code></td><td><code>redactSpanName</code></td><td><code>False</code></td><td>Also redact span names, if they can contain user data</td></tr>
+          <tr><td><code>max_queue_size</code></td><td><code>maxQueueSize</code></td><td><code>2048</code></td><td>Spans waiting to be redacted</td></tr>
+          <tr><td><code>on_overflow</code></td><td><code>onOverflow</code></td><td><code>"mask"</code></td><td><code>"drop"</code> discards spans when the queue is full</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="config">Configuration</h2>
+<pre class="code solo" data-lang="py"><code>Redactor(
+    keep_fields=["order.ref", "custom.*"],     # never redact these fields (globs ok)
+    redact_fields={"crm.contact": "NAME"},     # always redact these fields in full
+    allow_terms=["Acme Support"],              # never redact these terms
+    deny_terms={"Project Falcon": "SECRET"},   # always redact these terms
+)</code></pre>
+    <div class="table-scroll">
+      <table class="opts">
+        <thead><tr><th>Python</th><th>TypeScript</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>keep_fields</code></td><td><code>keepFields</code></td><td>Field names or <code>*</code> globs whose values are never redacted, unless a validator fires on the value</td></tr>
+          <tr><td><code>redact_fields</code></td><td><code>redactFields</code></td><td>Field names or globs whose whole value is always redacted, mapped to a category</td></tr>
+          <tr><td><code>allow_terms</code></td><td><code>allowTerms</code></td><td>Terms never redacted (case-insensitive exact match of a span)</td></tr>
+          <tr><td><code>deny_terms</code></td><td><code>denyTerms</code></td><td>Terms always redacted wherever they appear as a whole word, mapped to a category</td></tr>
+          <tr><td><code>model_dir</code></td><td><code>onnxDir</code></td><td>Local copy of the model, for offline use</td></tr>
+          <tr><td><code>device</code></td><td>—</td><td><code>"cpu"</code> (default) or <code>"cuda"</code></td></tr>
+          <tr><td><code>use_int8_onnx_mixed</code></td><td><code>onnxFile</code></td><td>Smaller 51 MB int8 model; misses more PII, so evaluate it on your data first</td></tr>
+          <tr><td><code>audit_log_path</code></td><td>—</td><td>One JSON line per redaction, never the value itself</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Field and term rules take precedence over the built-in field rules. Product names that start a sentence are sometimes flagged as names; add them to <code>allow_terms</code>.</p>
+
+    <h2 id="offline">Offline installs</h2>
+<pre class="code solo" data-lang="sh"><code># Python
+agnost-pii download ./agnost-pii-model
+export AGNOST_PII_MODEL_DIR=./agnost-pii-model     # or Redactor(model_dir=...)
+
+# Node
+npx agnost-pii download ./agnost-pii-model
+export AGNOST_PII_ONNX_DIR=./agnost-pii-model      # or new Redactor({ onnxDir })</code></pre>
+    <p>After the download no network access is needed. To use an internal mirror, set <code>HF_ENDPOINT</code> (Python) or <code>AGNOST_PII_HF_ENDPOINT</code> (Node). Each release is pinned to one model revision, and every model file is checked against a SHA-256 checksum shipped in the package before use.</p>
+
+    <h2 id="pseudonymization">Pseudonymization</h2>
+    <p>Instead of <code>[EMAIL_1]</code>, each value becomes a realistic fake, and the same real value always maps to the same fake within a session. The real value is kept in an encrypted vault so authorized users can recover it. This is pseudonymization, not anonymization: whoever holds the key and the vault file can recover every original.</p>
+<pre class="code solo" data-lang="py"><code>from agnost_pii.pseudonymize import PseudonymizingRedactor
+from agnost_pii.vault import generate_vault_key
+
+key = generate_vault_key()  # store this securely; losing it is unrecoverable
+r = PseudonymizingRedactor(vault_key=key, vault_path="./pii_vault.jsonl")
+text, spans = r.redact("Hi, I'm Jane Doe (jane.doe@acme.com).", session_id="trace-abc123")
+
+PseudonymizingRedactor.reveal(spans[0]["token"], vault_key=key, vault_path="./pii_vault.jsonl")["value"]  # 'Jane Doe'
+PseudonymizingRedactor.delete_subject("trace-abc123", vault_key=key, vault_path="./pii_vault.jsonl")</code></pre>
+    <ul>
+      <li><b>Consistent:</b> fakes are derived from <code>HMAC(vault_key, session_id, category, value)</code>. Pass a trace ID for per-trace consistency, or a stable customer ID to correlate across traces.</li>
+      <li><b>Type-preserving:</b> names become names, emails become valid emails on reserved domains, and phone numbers, IDs and dates keep their format.</li>
+      <li><b>Encrypted vault:</b> an append-only file encrypted with Fernet, created owner-only. Pass <code>vault=</code> to use your own backend, for example a KMS-encrypted database.</li>
+      <li><b>Keys and deletion:</b> <code>rotate_key()</code> re-encrypts a vault, and <code>delete_subject()</code> removes every record for a session.</li>
+      <li><b>Cross-language:</b> vaults work across the Python and TypeScript packages; the fake values differ between them.</li>
+    </ul>
+    <p>It doesn't protect against a leaked key and vault, or against PII the detector misses. <a href="https://github.com/AgnostAI/agnost-pii/blob/main/docs/PSEUDONYMIZATION.md">Threat model and limits</a></p>
+
+    <h2 id="limitations">Limitations</h2>
+    <ul>
+      <li><b>English-first.</b> On a small multilingual agent-trace set (German, French, Spanish, Portuguese, Japanese, Hindi), F2 is 0.97, against 0.99 for English. Spoken-digit phone detection only understands English number words.</li>
+      <li><b>Usernames are the hardest case.</b> On real GitHub Copilot agent logs, where most PII is handles, F2 is 0.47: telling a person apart from a project or organisation is often ambiguous.</li>
+      <li><b>Dates.</b> Only birth dates and dates of a person's private events are redacted.</li>
+      <li><b>Addresses</b> with unusual unit markers (<code>½</code>, <code>Apt 4'B</code>) are sometimes split into two spans.</li>
+      <li><b>Spelled-out emails</b> and surname-first names (<code>Doe, Jane</code>) are sometimes missed.</li>
+      <li><b>Brand and assistant names</b> at the start of a sentence ("Claude is…") are occasionally redacted as names.</li>
+      <li><b>PEM private keys</b> have no default validator; the model alone detects them.</li>
+      <li><b>Offsets in TypeScript</b> are UTF-16 indices, so they differ from Python's after emoji.</li>
+    </ul>
+
+    <h2 id="more">More</h2>
+    <ul class="readmore">
+      <li><a href="https://github.com/AgnostAI/agnost-pii">Source code</a><span class="muted">GitHub: Python and TypeScript packages, tests, benchmark</span></li>
+      <li><a href="https://github.com/AgnostAI/agnost-pii/issues">Issues</a><span class="muted">bugs, missed PII, feature requests</span></li>
+      <li><a href="https://huggingface.co/AgnostAI/agnost-pii">Model</a><span class="muted">weights and model card on Hugging Face</span></li>
+      <li><a href="https://github.com/AgnostAI/agnost-pii/blob/main/docs/TECHNICAL.md">Technical details</a><span class="muted">model, validators, field rules, OpenTelemetry internals, training data</span></li>
+      <li><a href="https://github.com/AgnostAI/agnost-pii/blob/main/docs/POLICY.md">Redaction policy</a><span class="muted">exactly what is and isn't PII, with edge cases</span></li>
+      <li><a href="https://github.com/AgnostAI/agnost-pii/blob/main/docs/PSEUDONYMIZATION.md">Pseudonymization guide</a><span class="muted">key derivation, threat model, deletion</span></li>
+      <li><a href="../benchmark/">Benchmark</a><span class="muted">all 17 redactors, datasets and methodology</span></li>
+      <li><a href="https://pypi.org/project/agnost-pii/">PyPI</a><span class="muted">Python package</span></li>
+      <li><a href="https://www.npmjs.com/package/agnost-pii">npm</a><span class="muted">TypeScript package and API reference</span></li>
+    </ul>
+  </main>
+</div>
+
+<footer class="wrap wrap-wide footer">
+  <span>MIT · Made by <a href="https://agnost.ai">Agnost AI</a> · © Agnost Tech Inc</span>
+  <span>
+    <a href="https://github.com/AgnostAI/agnost-pii">GitHub</a>
+    <a href="https://pypi.org/project/agnost-pii/">PyPI</a>
+    <a href="https://www.npmjs.com/package/agnost-pii">npm</a>
+    <a href="https://huggingface.co/AgnostAI/agnost-pii">Hugging Face</a>
+  </span>
+</footer>
+<script src="../highlight.js?v=18"></script>
+<script src="../toc.js?v=18"></script>
+</body>
+</html>
