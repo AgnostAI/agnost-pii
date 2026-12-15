@@ -1,6 +1,6 @@
 {
   "name": "agnost-pii",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "PII redaction for Node/TypeScript agent traces: ONNX inference, deterministic validators, reversible pseudonymization, an OpenTelemetry SpanProcessor.",
   "keywords": [
     "pii",
@@ -14,7 +14,15 @@
   ],
   "author": "Agnost Tech Inc",
   "license": "MIT",
-  "homepage": "https://huggingface.co/AgnostAI/agnost-pii",
+  "homepage": "https://pii.agnost.ai",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AgnostAI/agnost-pii.git",
+    "directory": "js"
+  },
+  "bugs": {
+    "url": "https://github.com/AgnostAI/agnost-pii/issues"
+  },
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -36,7 +44,8 @@
   "scripts": {
     "build": "tsc",
     "test": "npm run build && node --test test/*.test.mjs",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build",
+    "build:site": "node scripts/build-site.mjs"
   },
   "dependencies": {
     "onnxruntime-node": "^1.31.1"
@@ -57,6 +66,7 @@
     "@opentelemetry/api": "^1.9.0",
     "@opentelemetry/sdk-trace-base": "^1.30.1",
     "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
     "typescript": "^7.0.2"
   }
 }

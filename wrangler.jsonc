@@ -1,0 +1,17 @@
+// Website for https://pii.agnost.ai: a static-assets-only Cloudflare Worker
+// in the Agnost AI account (which holds the agnost.ai zone).
+// Deploy: npx wrangler deploy   (rebuild the playground first: cd js && npm run build:site)
+// opensourcepiiredactor.com redirects here; see site-redirect/.
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "agnost-pii-site",
+  "account_id": "40a25834bab84567f2dc6774ef6bb8c7",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./site",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [{ "pattern": "pii.agnost.ai", "custom_domain": true }],
+  "workers_dev": false
+}

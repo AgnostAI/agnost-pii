@@ -3,38 +3,98 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agnost PII: PII redaction for AI-agent traces</title>
-<meta name="description" content="A 32M-parameter PII redactor for tool calls, SQL results, stack traces and transcripts. Runs on CPU. One-line OpenTelemetry integration. MIT.">
-<meta property="og:title" content="Agnost PII">
-<meta property="og:description" content="PII redaction for AI-agent traces. 32M parameters, runs on CPU, MIT.">
-<meta property="og:url" content="https://pii.agnost.ai">
+<title>Agnost PII: open-source PII redaction for AI agent traces</title>
+<meta name="description" content="Strip names, emails, phone numbers and secrets from AI agent traces inside your own process, before they reach your observability vendor. Open source, MIT.">
+<link rel="canonical" href="https://pii.agnost.ai/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0f0f0f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Agnost PII">
+<meta property="og:title" content="Keep PII out of your agent traces">
+<meta property="og:description" content="Strip names, emails, phone numbers and secrets from AI agent traces inside your own process, before they reach your observability vendor. Open source, MIT.">
+<meta property="og:url" content="https://pii.agnost.ai/">
+<meta property="og:image" content="https://pii.agnost.ai/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Keep PII out of your agent traces">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Keep PII out of your agent traces">
+<meta name="twitter:description" content="Strip names, emails, phone numbers and secrets from AI agent traces inside your own process, before they reach your observability vendor. Open source, MIT.">
+<meta name="twitter:image" content="https://pii.agnost.ai/og.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="sitemap" type="application/xml" href="sitemap.xml">
+<link rel="preload" href="fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/geist-mono-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=18">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "Agnost PII", "alternateName": "agnost-pii", "description": "Open-source PII redactor for AI agent traces and OpenTelemetry spans: a 32M-parameter model plus deterministic validators that runs on CPU.", "url": "https://pii.agnost.ai/", "codeRepository": "https://github.com/AgnostAI/agnost-pii", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": ["Python", "TypeScript"], "runtimePlatform": ["Python 3.11+", "Node.js 18+"], "author": {"@type": "Organization", "name": "Agnost AI", "url": "https://agnost.ai"}, "publisher": {"@type": "Organization", "name": "Agnost AI", "url": "https://agnost.ai"}, "keywords": "PII redaction, OpenTelemetry, AI agents, LLM observability, privacy, data masking"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Agnost PII", "applicationCategory": "DeveloperApplication", "operatingSystem": "Linux, macOS, Windows", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "url": "https://pii.agnost.ai/", "downloadUrl": "https://pypi.org/project/agnost-pii/", "softwareHelp": "https://pii.agnost.ai/docs/", "author": {"@type": "Organization", "name": "Agnost AI", "url": "https://agnost.ai"}}</script>
 </head>
 <body>
 <header class="wrap nav">
-  <a class="brand" href="/">agnost<span>/</span>pii</a>
+  <div class="brand-wrap">
+    <a class="brand" href="/">agnost<span>/</span>pii</a>
+    <a class="brand-by" href="https://agnost.ai" title="Agnost AI, backed by Y Combinator (S26)">by <b>Agnost AI</b><span class="yc-y" aria-hidden="true">Y</span><span class="yc-batch-sm">S26</span></a>
+  </div>
   <nav>
+    <a href="benchmark/">Benchmark</a>
     <a href="#examples">Examples</a>
-    <a href="#benchmark">Benchmark</a>
-    <a href="#usage">Usage</a>
-    <a href="https://huggingface.co/AgnostAI/agnost-pii/blob/main/docs/TECHNICAL.md">Docs</a>
+    <a href="#try">Try it</a>
+    <a href="docs/">Docs</a>
+    <a class="nav-gh" href="https://github.com/AgnostAI/agnost-pii"><svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
   </nav>
 </header>
 
 <main>
   <section class="wrap hero">
-    <h1>PII redaction for AI&#8209;agent traces.</h1>
-    <p class="lede">A 32M-parameter model plus deterministic checks that strips names, emails, phone numbers, addresses, IDs and secrets from tool calls, SQL results, stack traces and transcripts. Runs on CPU inside your pipeline. MIT licensed.</p>
+    <h1>Keep PII out of your agent traces.<span class="h1-sub">Open source. <a href="https://github.com/AgnostAI/agnost-pii/blob/main/LICENSE">MIT licensed.</a></span></h1>
+    <p class="lede">Strips names, emails, phone numbers and secrets <strong>inside your process, before traces reach your observability vendor or logs.</strong></p>
     <div class="installs">
-      <div class="cmd"><code>pip install agnost-pii</code><button class="copy" data-copy="pip install agnost-pii" aria-label="Copy pip command">copy</button></div>
-      <div class="cmd"><code>npm install agnost-pii</code><button class="copy" data-copy="npm install agnost-pii" aria-label="Copy npm command">copy</button></div>
+      <div class="cmd">
+        <div class="pm" role="group" aria-label="Package manager">
+          <button type="button" data-pm="pip install agnost-pii" aria-pressed="true">pip</button>
+          <button type="button" data-pm="npm install agnost-pii" aria-pressed="false">npm</button>
+        </div>
+        <code id="install-cmd">pip install agnost-pii</code>
+        <button type="button" class="copy-icon" id="install-copy" aria-label="Copy install command" title="Copy">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5"/></svg>
+        </button>
+      </div>
+      <a class="cta-link" href="#try">Try it in your browser <span aria-hidden="true">→</span></a>
+      <a class="cta-link cta-gh" href="https://github.com/AgnostAI/agnost-pii"><svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
     </div>
-    <p class="links">
-      <a href="https://pypi.org/project/agnost-pii/">PyPI</a>
-      <a href="https://www.npmjs.com/package/agnost-pii">npm</a>
-      <a href="https://huggingface.co/AgnostAI/agnost-pii">Hugging Face</a>
-    </p>
+
+    <div class="hero-demo" aria-label="Before and after redaction">
+      <div class="hero-demo-bar"><span>Before and after</span><span>real agnost-pii output</span></div>
+      <pre id="hero-demo"></pre>
+    </div>
+
+    <dl class="stats">
+      <div><dt>#1</dt><dd>open-source PII redactor on agent traces. Scores 0.99 out of 1; the next best scores 0.80.</dd></div>
+      <div><dt>≈ Claude</dt><dd>Claude Haiku and Opus 5.5 score 1.00 on the same traces, but need your data sent to an API.</dd></div>
+      <div><dt>14× smaller</dt><dd>than OpenMed PII (434M) and NVIDIA GLiNER-PII (~460M), the strongest open models across all datasets. Agnost PII is 32M.</dd></div>
+      <div><dt>~20 ms</dt><dd>to scan 1,000 characters on a laptop CPU. No GPU, no network.</dd></div>
+    </dl>
+  </section>
+
+  <section class="wrap" id="benchmark">
+    <div class="section-head">
+      <h2>Benchmark</h2>
+      <p class="muted">Higher is better; 1.00 means every piece of PII was caught and nothing else was masked. The score (F2) counts missed PII more heavily than over-redaction, because a leak is worse than an extra placeholder. 1,400 documents from six sources; agent traces are 300 tool calls, SQL results, logs, stack traces, <code>.env</code> files and transcripts.</p>
+    </div>
+    <div class="charts">
+      <figure class="chart" data-metric="agent" data-set="home" aria-labelledby="c1-title">
+        <figcaption id="c1-title">Agent traces</figcaption>
+        <div class="chart-body"></div>
+      </figure>
+      <figure class="chart" data-metric="clean" data-set="home" aria-labelledby="c2-title">
+        <figcaption id="c2-title">All datasets <span class="muted">(clean)</span></figcaption>
+        <div class="chart-body"></div>
+      </figure>
+    </div>
+    <div class="tooltip" id="tooltip" role="status" hidden></div>
+    <p class="more-link"><a href="benchmark/">Full results: all 17 redactors, recall and precision, per-dataset scores and methodology <span aria-hidden="true">→</span></a></p>
   </section>
 
   <section class="wrap" id="examples">
@@ -55,77 +115,96 @@
     </div>
   </section>
 
-  <section class="wrap" id="benchmark">
+  <section class="wrap" id="try">
     <div class="section-head">
-      <h2>Benchmark</h2>
-      <p class="muted">F2 score, character-level. 1,400 documents from six sources; <code>agent_traces</code> is 300 tool calls, SQL results, logs, stack traces, <code>.env</code> files and transcripts.</p>
+      <h2>Try it</h2>
+      <p class="muted">Paste text or JSON. The model runs in this tab with WebAssembly, so nothing you type leaves your browser. Hover a placeholder to see what it replaced; click it to find it in the input.</p>
     </div>
-    <div class="charts">
-      <figure class="chart" data-metric="agent" aria-labelledby="c1-title">
-        <figcaption id="c1-title">Agent traces</figcaption>
-        <div class="chart-body"></div>
-      </figure>
-      <figure class="chart" data-metric="clean" aria-labelledby="c2-title">
-        <figcaption id="c2-title">All datasets <span class="muted">(clean)</span></figcaption>
-        <div class="chart-body"></div>
-      </figure>
-    </div>
-    <div class="tooltip" id="tooltip" role="status" hidden></div>
-    <details class="table-view">
-      <summary>Full table</summary>
-      <div class="table-scroll">
-        <table>
-          <thead><tr><th>Redactor</th><th>Params</th><th class="num">Recall</th><th class="num">Precision</th><th class="num">F2</th><th class="num">F2 clean</th><th class="num">F2 agent traces</th><th>License</th></tr></thead>
-          <tbody id="bench-table"></tbody>
-        </table>
+    <div class="tabs" role="tablist" id="pg-samples" aria-label="Sample inputs"></div>
+    <div class="panel pg">
+      <div class="panel-bar">
+        <span class="caption" id="pg-status" role="status">Model not loaded</span>
+        <div class="toggle" role="group" aria-label="Output view">
+          <button type="button" data-pgview="redacted" aria-pressed="true">Redacted</button>
+          <button type="button" data-pgview="detected" aria-pressed="false">Detected</button>
+        </div>
       </div>
-      <p class="muted small">Clean leaves out datasets from a model's own training data (Nemotron-PII and Gretel for Agnost PII). Claude rows are LLM references via API. <a href="https://huggingface.co/AgnostAI/agnost-pii/blob/main/docs/TECHNICAL.md#benchmark">Methodology</a> · <a href="https://huggingface.co/AgnostAI/agnost-pii/tree/main/benchmark">Scorer and data</a></p>
-    </details>
+      <div class="pg-grid">
+        <div class="pg-pane">
+          <div class="pg-label"><label for="pg-input">Input</label></div>
+          <textarea id="pg-input" spellcheck="false" autocomplete="off" maxlength="20000"></textarea>
+        </div>
+        <div class="pg-pane pg-out">
+          <div class="pg-label"><span>Output</span><button type="button" class="copy" id="pg-copy" disabled>copy</button></div>
+          <pre class="example" id="pg-output" aria-live="polite"></pre>
+          <div class="pg-gate" id="pg-gate">
+            <p>Downloads the model from Hugging Face once (133&nbsp;MB, the same weights the npm package uses). After that it's cached in your browser and works offline.</p>
+            <button type="button" class="btn" id="pg-load">Load model</button>
+            <div class="progress" id="pg-progress" hidden><div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="pg-foot">
+        <span id="pg-summary"></span>
+        <span id="pg-timing"></span>
+      </div>
+      <ol class="pg-list" id="pg-list" aria-label="Redactions" hidden></ol>
+    </div>
+    <div class="pg-pop" id="pg-pop" role="tooltip" hidden></div>
   </section>
 
-  <section class="wrap" id="usage">
-    <div class="section-head"><h2>Usage</h2></div>
+  <section class="wrap" id="docs">
+    <div class="section-head">
+      <h2>Docs</h2>
+      <p class="muted">Three lines to get started. Everything else is in the <a href="docs/">docs</a>.</p>
+    </div>
+
+    <h3>Quickstart</h3>
     <div class="tabs" role="tablist" id="code-tabs">
       <button role="tab" aria-selected="true" data-code="py">Python</button>
-      <button role="tab" aria-selected="false" data-code="otel">OpenTelemetry</button>
       <button role="tab" aria-selected="false" data-code="ts">TypeScript</button>
-      <button role="tab" aria-selected="false" data-code="prod">Production</button>
+      <button role="tab" aria-selected="false" data-code="otel">OpenTelemetry</button>
     </div>
-<pre class="code" data-code="py"><code><span class="k">from</span> agnost_pii <span class="k">import</span> Redactor
+<pre class="code" data-code="py"><code><span class="c"># pip install agnost-pii   (Python 3.11+)</span>
+<span class="k">from</span> agnost_pii <span class="k">import</span> Redactor
 
-r = Redactor()  <span class="c"># model downloads once, then runs offline</span>
+r = Redactor()  <span class="c"># model downloads once (~130 MB), then runs offline</span>
 r.redact(<span class="s">"Email john.smith@example.com or call 555-0100."</span>)
 <span class="c"># ('Email [EMAIL_1] or call [PHONE_1].', [(6, 28, 'EMAIL'), (37, 45, 'PHONE')])</span>
 
-r.redact_value(tool_call)  <span class="c"># dicts, lists, JSON strings; IDs kept, PII redacted</span></code></pre>
-<pre class="code" data-code="otel" hidden><code><span class="k">from</span> opentelemetry.sdk.trace <span class="k">import</span> TracerProvider
-<span class="k">from</span> opentelemetry.sdk.trace.export <span class="k">import</span> BatchSpanProcessor
-<span class="k">from</span> agnost_pii.otel <span class="k">import</span> PIIRedactingSpanProcessor
-
-provider = TracerProvider()
-provider.add_span_processor(
-    PIIRedactingSpanProcessor(next_processor=BatchSpanProcessor(exporter))
-)
-<span class="c"># redaction runs on a background queue; span.end() never blocks</span></code></pre>
-<pre class="code" data-code="ts" hidden><code><span class="k">import</span> { Redactor } <span class="k">from</span> <span class="s">"agnost-pii"</span>;
-<span class="k">import</span> { PIIRedactingSpanProcessor } <span class="k">from</span> <span class="s">"agnost-pii/otel"</span>;
+r.redact_value(message)  <span class="c"># dicts, lists and JSON strings such as tool-call arguments</span>
+r.redact(<span class="s">"u_8812"</span>, field=<span class="s">"user_id"</span>)  <span class="c"># field names decide first: IDs kept, person fields redacted</span></code></pre>
+<pre class="code" data-code="ts" hidden><code><span class="c">// npm install agnost-pii   (Node 18+, ESM)</span>
+<span class="k">import</span> { Redactor } <span class="k">from</span> <span class="s">"agnost-pii"</span>;
 
 <span class="k">const</span> r = <span class="k">new</span> Redactor();
 <span class="k">await</span> r.redact(<span class="s">"Email john@example.com or call 555-0100."</span>);
-<span class="c">// { redactedText: "Email [EMAIL_1] or call [PHONE_1].", spans: [...] }</span>
+<span class="c">// { redactedText: "Email [EMAIL_1] or call [PHONE_1].", spans: [[6, 22, "EMAIL"], [31, 39, "PHONE"]] }</span>
 
-<span class="k">const</span> processor = <span class="k">await</span> PIIRedactingSpanProcessor.create({
-  next: <span class="k">new</span> BatchSpanProcessor(exporter),
-});</code></pre>
-<pre class="code" data-code="prod" hidden><code>Redactor(
-    keep_fields=[<span class="s">"order.ref"</span>],              <span class="c"># never redact these fields</span>
-    redact_fields={<span class="s">"crm.contact"</span>: <span class="s">"NAME"</span>},  <span class="c"># always redact these in full</span>
-    allow_terms=[<span class="s">"Acme Support"</span>],           <span class="c"># never redact these terms</span>
-    deny_terms={<span class="s">"Project Falcon"</span>: <span class="s">"SECRET"</span>},
+<span class="k">await</span> r.redactValue(messages);  <span class="c">// same JSON walking and field rules as Python</span></code></pre>
+<pre class="code" data-code="otel" hidden><code><span class="c"># Python: pip install "agnost-pii[otel]"</span>
+<span class="k">from</span> agnost_pii.otel <span class="k">import</span> PIIRedactingSpanProcessor
+
+provider.add_span_processor(
+    PIIRedactingSpanProcessor(next_processor=BatchSpanProcessor(exporter))
 )
 
-<span class="c"># air-gapped: fetch once, verify checksums, run offline</span>
-<span class="c"># $ agnost-pii download ./model && export AGNOST_PII_MODEL_DIR=./model</span></code></pre>
+<span class="c">// TypeScript</span>
+<span class="k">import</span> { PIIRedactingSpanProcessor } <span class="k">from</span> <span class="s">"agnost-pii/otel"</span>;
+<span class="k">const</span> processor = <span class="k">await</span> PIIRedactingSpanProcessor.create({ next: <span class="k">new</span> BatchSpanProcessor(exporter) });
+
+<span class="c"># spans are redacted on a background queue, so span.end() never blocks.</span>
+<span class="c"># sending traces to Agnost AI? redaction is already built in.</span></code></pre>
+
+    <div class="doc-cards">
+      <a href="docs/#redacted"><b>What gets redacted</b><span>8 categories, and what is always left alone</span></a>
+      <a href="docs/#json"><b>Tool calls and JSON</b><span>Field-aware redaction that keeps your IDs</span></a>
+      <a href="docs/#otel"><b>OpenTelemetry</b><span>Redact spans before they reach your exporter</span></a>
+      <a href="docs/#config"><b>Configuration</b><span>Keep and redact rules, allow and deny terms</span></a>
+      <a href="docs/#offline"><b>Offline installs</b><span>Air-gapped setups and checksum verification</span></a>
+      <a href="docs/#pseudonymization"><b>Pseudonymization</b><span>Consistent fake values with an encrypted vault</span></a>
+    </div>
+    <p class="more-link"><a href="docs/">Read the full docs <span aria-hidden="true">→</span></a></p>
   </section>
 
   <section class="wrap" id="design">
@@ -138,6 +217,7 @@ provider.add_span_processor(
       <div><dt>Verified model</dt><dd>Each release pins one model revision and checks every file against SHA-256 checksums shipped in the package.</dd></div>
       <div><dt>Reversible, if you want</dt><dd>Pseudonymization swaps values for consistent fakes, with an encrypted vault, key rotation and per-subject deletion.</dd></div>
     </dl>
+    <p class="muted small agnost-note">agnost-pii is built and maintained by <a href="https://agnost.ai">Agnost AI</a>, and runs natively inside the Agnost platform: traces you send to Agnost are redacted with this same model.</p>
   </section>
 
   <section class="wrap" id="limits">
@@ -152,8 +232,9 @@ provider.add_span_processor(
 </main>
 
 <footer class="wrap footer">
-  <span>MIT · © Agnost Tech Inc</span>
+  <span>MIT · Made by <a href="https://agnost.ai">Agnost AI</a> · © Agnost Tech Inc</span>
   <span>
+    <a href="https://github.com/AgnostAI/agnost-pii">GitHub</a>
     <a href="https://pypi.org/project/agnost-pii/">PyPI</a>
     <a href="https://www.npmjs.com/package/agnost-pii">npm</a>
     <a href="https://huggingface.co/AgnostAI/agnost-pii">Hugging Face</a>
@@ -162,6 +243,8 @@ provider.add_span_processor(
 </footer>
 
 <script src="examples.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=18"></script>
+<script src="charts.js?v=18"></script>
+<script src="playground.js?v=18"></script>
 </body>
 </html>

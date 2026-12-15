@@ -49,3 +49,10 @@ runs; none are vendored here. Two carry non-commercial licenses: Piiranha v1
 | `numpy` | BSD-3-Clause |
 | `onnxruntime` / `onnxruntime-node` (optional in Python) | MIT |
 | `opentelemetry-*` (optional) | Apache-2.0 |
+
+## Website (`site/`)
+
+| Asset | License |
+|---|---|
+| `onnxruntime-web` (loaded from jsDelivr by the playground) | MIT |
+| Geist and Geist Mono (`site/fonts/`), Vercel | SIL OFL 1.1 |

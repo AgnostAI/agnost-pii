@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.3
+
+Docs and metadata only; the model and detection logic are unchanged.
+
+- New website with docs, benchmark and an in-browser playground:
+  [pii.agnost.ai](https://pii.agnost.ai).
+- Package metadata (PyPI and npm) links to the website, docs, GitHub source
+  and issue tracker.
+
 ## 0.5.2
 
 Measured on a labelled sample of real production agent traces: precision

@@ -5,6 +5,11 @@ names, emails, phone numbers, addresses, IDs and secrets from tool-call
 arguments, SQL results, stack traces, `.env` dumps and transcripts. It runs on
 CPU, inside your own pipeline, before anything reaches your tracing backend.
 
+**Website, docs and live demo: [pii.agnost.ai](https://pii.agnost.ai)**
+
+[Docs](https://pii.agnost.ai/docs/) ·
+[Benchmark](https://pii.agnost.ai/benchmark/) ·
+[Try it in your browser](https://pii.agnost.ai/#try) ·
 [PyPI](https://pypi.org/project/agnost-pii/) ·
 [npm](https://www.npmjs.com/package/agnost-pii) ·
 [Model on Hugging Face](https://huggingface.co/AgnostAI/agnost-pii)
@@ -120,7 +125,7 @@ defaults to the span's trace ID. Anyone with the key and the vault file can
 recover every original value. Keys can be rotated with
 `agnost_pii.vault.rotate_key()`, and `vault=` accepts your own backend (for
 example a KMS-encrypted database). Read
-[`docs/PSEUDONYMIZATION.md`](https://huggingface.co/AgnostAI/agnost-pii/blob/main/docs/PSEUDONYMIZATION.md) before using it in
+[`docs/PSEUDONYMIZATION.md`](https://github.com/AgnostAI/agnost-pii/blob/main/docs/PSEUDONYMIZATION.md) before using it in
 production.
 
 ### Production deployment
@@ -197,9 +202,10 @@ For Agnost PII that is Nemotron-PII and Gretel finance.
 † Latency for Agnost PII was measured on a laptop; the other rows on
 different hardware.
 
-Methodology and per-dataset results are in
-[`docs/TECHNICAL.md`](https://huggingface.co/AgnostAI/agnost-pii/blob/main/docs/TECHNICAL.md#benchmark), and the scoring code is in
-[`benchmark/`](https://huggingface.co/AgnostAI/agnost-pii/tree/main/benchmark).
+Charts, datasets and per-dataset results: [pii.agnost.ai/benchmark](https://pii.agnost.ai/benchmark/).
+Methodology is in
+[`docs/TECHNICAL.md`](https://github.com/AgnostAI/agnost-pii/blob/main/docs/TECHNICAL.md#benchmark), and the scoring code is in
+[`benchmark/`](https://github.com/AgnostAI/agnost-pii/tree/main/benchmark).
 
 ## Limitations
 
@@ -208,9 +214,9 @@ Methodology and per-dataset results are in
   English agent traces.
 - It redacts only birth dates and dates of private events, not every date.
 
-Full list: [`docs/TECHNICAL.md`](https://huggingface.co/AgnostAI/agnost-pii/blob/main/docs/TECHNICAL.md#known-limitations).
+Full list: [`docs/TECHNICAL.md`](https://github.com/AgnostAI/agnost-pii/blob/main/docs/TECHNICAL.md#known-limitations).
 
 ## License
 
 MIT, © Agnost Tech Inc. Third-party data and models:
-[`THIRD_PARTY_LICENSES.md`](https://huggingface.co/AgnostAI/agnost-pii/blob/main/THIRD_PARTY_LICENSES.md).
+[`THIRD_PARTY_LICENSES.md`](https://github.com/AgnostAI/agnost-pii/blob/main/THIRD_PARTY_LICENSES.md).

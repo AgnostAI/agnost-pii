@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benchmark · Agnost PII vs 16 PII redactors</title>
+<meta name="description" content="Agnost PII scores F2 0.99 on agent traces, #1 among open-source redactors. Full results, datasets and methodology for 17 PII redactors.">
+<link rel="canonical" href="https://pii.agnost.ai/benchmark/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0f0f0f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Agnost PII">
+<meta property="og:title" content="Agnost PII benchmark: 17 redactors, 1,400 documents">
+<meta property="og:description" content="Agnost PII scores F2 0.99 on agent traces, #1 among open-source redactors. Full results, datasets and methodology for 17 PII redactors.">
+<meta property="og:url" content="https://pii.agnost.ai/benchmark/">
+<meta property="og:image" content="https://pii.agnost.ai/og-benchmark.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Agnost PII benchmark: 17 redactors, 1,400 documents">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Agnost PII benchmark: 17 redactors, 1,400 documents">
+<meta name="twitter:description" content="Agnost PII scores F2 0.99 on agent traces, #1 among open-source redactors. Full results, datasets and methodology for 17 PII redactors.">
+<meta name="twitter:image" content="https://pii.agnost.ai/og-benchmark.png">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="sitemap" type="application/xml" href="../sitemap.xml">
+<link rel="preload" href="../fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/geist-mono-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css?v=18">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Agnost PII benchmark", "url": "https://pii.agnost.ai/benchmark/", "about": "Character-level F2 comparison of 17 PII redactors on agent traces, chat, finance, legal and medical text", "author": {"@type": "Organization", "name": "Agnost AI", "url": "https://agnost.ai"}, "publisher": {"@type": "Organization", "name": "Agnost AI", "url": "https://agnost.ai"}}</script>
+</head>
+<body>
+<header class="wrap wrap-wide nav">
+  <div class="brand-wrap">
+    <a class="brand" href="../">agnost<span>/</span>pii</a>
+    <a class="brand-by" href="https://agnost.ai" title="Agnost AI, backed by Y Combinator (S26)">by <b>Agnost AI</b><span class="yc-y" aria-hidden="true">Y</span><span class="yc-batch-sm">S26</span></a>
+  </div>
+  <nav>
+    <a href="./" aria-current="page">Benchmark</a>
+    <a href="../#examples">Examples</a>
+    <a href="../#try">Try it</a>
+    <a href="../docs/">Docs</a>
+    <a class="nav-gh" href="https://github.com/AgnostAI/agnost-pii"><svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+  </nav>
+</header>
+
+<div class="wrap wrap-wide page">
+  <aside class="toc" aria-label="On this page">
+    <p>Benchmark</p>
+    <a href="#results">Results</a>
+    <a href="#table">Full table</a>
+    <a href="#scoring">How it's scored</a>
+    <a href="#datasets">Datasets</a>
+    <a href="#per-dataset">Per dataset</a>
+    <a href="#real-traces">Real agent traces</a>
+    <a href="#latency">Latency</a>
+    <a href="#reproduce">Reproduce it</a>
+  </aside>
+
+  <main class="prose">
+    <h1 class="page-title">Benchmark</h1>
+    <p class="lede">Agnost PII against 16 other redactors, from LLMs to open models to regex, on 1,400 documents from six sources. Higher is better; 1.00 means every piece of PII was caught and nothing else was masked.</p>
+
+    <dl class="stats stats-page">
+      <div><dt>0.99</dt><dd>on agent traces, #1 among open-source redactors. The next best scores 0.80.</dd></div>
+      <div><dt>0.89</dt><dd>overall, the highest of all 17, including Claude Haiku 5.5 (0.88).</dd></div>
+      <div><dt>78%</dt><dd>precision, the highest of all 17: fewer false redactions to clean up.</dd></div>
+      <div><dt>0.96</dt><dd>on held-out real agent traces, with 97% precision.</dd></div>
+    </dl>
+
+    <h2 id="results">Results</h2>
+    <div class="charts">
+      <figure class="chart" data-metric="agent" aria-labelledby="b1-title">
+        <figcaption id="b1-title">Agent traces</figcaption>
+        <div class="chart-body"></div>
+      </figure>
+      <figure class="chart" data-metric="clean" aria-labelledby="b2-title">
+        <figcaption id="b2-title">All datasets <span class="muted">(clean)</span></figcaption>
+        <div class="chart-body"></div>
+      </figure>
+    </div>
+    <div class="tooltip" id="tooltip" role="status" hidden></div>
+    <p class="muted small"><b>Clean</b> leaves out datasets from a model's own training-data family, so no model is scored on data like what it was trained on. For Agnost PII that's Nemotron-PII and Gretel finance. Claude rows are LLM references called through the API.</p>
+
+    <h2 id="table">Full table</h2>
+    <div class="table-scroll">
+      <table class="bench">
+        <thead><tr><th>Redactor</th><th>Params</th><th class="num">Recall</th><th class="num">Precision</th><th class="num">F2</th><th class="num">F2 clean</th><th class="num">F2 agent traces</th><th class="num">ms / 1k chars</th><th>License</th></tr></thead>
+        <tbody id="bench-table" data-sort="f2"></tbody>
+      </table>
+    </div>
+    <p class="muted small">Sorted by overall F2. Latency for Agnost PII was measured on a laptop CPU (about 6 ms on a laptop GPU); the other rows were measured on different hardware, so treat that column as approximate.</p>
+
+    <h2 id="scoring">How it's scored</h2>
+    <p>Scoring is character-level and ignores the category label: what counts is which characters get masked, not whether a phone number was labelled <code>PHONE</code> or <code>ID_NUMBER</code>.</p>
+    <ul>
+      <li><b>Recall:</b> the share of PII characters that were masked. A miss is a leak.</li>
+      <li><b>Precision:</b> the share of masked characters that really were PII. Characters labelled out of scope (cities, companies, generic dates) count as neither right nor wrong.</li>
+      <li><b>F2:</b> combines the two, weighting recall above precision, because a leak is worse than an extra placeholder.</li>
+    </ul>
+    <p>The headline number is the average over the six datasets, so each one counts equally.</p>
+
+    <h2 id="datasets">Datasets</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Source</th><th class="num">Docs</th><th>What it is</th></tr></thead>
+        <tbody>
+          <tr><td><code>agent_traces</code></td><td class="num">300</td><td>Tool calls, SQL results, HTTP logs, stack traces, <code>.env</code> files and voice transcripts, written for this project and published with the scorer</td></tr>
+          <tr><td><code>pii_trace</code></td><td class="num">300</td><td>Multi-turn chat, from <a href="https://huggingface.co/datasets/perplexity-ai/PII-TRACE">PII-TRACE</a></td></tr>
+          <tr><td><code>nemotron</code></td><td class="num">300</td><td><a href="https://huggingface.co/datasets/nvidia/Nemotron-PII">Nemotron-PII</a> test split</td></tr>
+          <tr><td><code>gretel_finance</code></td><td class="num">250</td><td><a href="https://huggingface.co/datasets/gretelai/synthetic_pii_finance_multilingual">Gretel finance</a> test split</td></tr>
+          <tr><td><code>spy_legal</code>, <code>spy_medical</code></td><td class="num">125 + 125</td><td>Legal and medical documents from <a href="https://huggingface.co/datasets/mks-logic/SPY">SPY</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Training data was deduplicated against this evaluation set (exact hash plus MinHash).</p>
+
+    <h2 id="per-dataset">Per dataset</h2>
+    <div class="table-scroll">
+      <table class="bench">
+        <thead><tr><th>Dataset</th><th class="num">Agnost PII</th><th class="num">Claude Haiku 5.5</th></tr></thead>
+        <tbody>
+          <tr><td>agent_traces</td><td class="num">0.994</td><td class="num">0.997</td></tr>
+          <tr><td>nemotron</td><td class="num">0.990</td><td class="num">0.946</td></tr>
+          <tr><td>pii_trace</td><td class="num">0.930</td><td class="num">0.925</td></tr>
+          <tr><td>gretel_finance</td><td class="num">0.917</td><td class="num">0.872</td></tr>
+          <tr><td>spy_medical</td><td class="num">0.786</td><td class="num">0.778</td></tr>
+          <tr><td>spy_legal</td><td class="num">0.745</td><td class="num">0.737</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small">F2 per dataset. Nemotron and Gretel finance are in Agnost PII's training-data family, which is why the clean score leaves them out. <code>pii_trace</code> labels every link and every date as PII, while this policy redacts only personal profile links and birth dates, so part of that gap is deliberate.</p>
+
+    <h2 id="real-traces">Real agent traces</h2>
+    <p>A separate held-out set of real traffic: 563 agent runs from public agent benchmarks (AppWorld, τ²-bench retail, telecom and airline, SWE-bench) and 1,649 fragments of public GitHub Copilot agent logs. It's split by repository and task family, so no source appears in both training and evaluation.</p>
+    <dl class="stats stats-page">
+      <div><dt>0.96</dt><dd>F2</dd></div>
+      <div><dt>96%</dt><dd>recall</dd></div>
+      <div><dt>97%</dt><dd>precision</dd></div>
+      <div><dt>38 / 1,956</dt><dd>PII-free documents with a false positive</dd></div>
+    </dl>
+    <p>The GitHub Copilot logs are the hardest part (F2 0.47). Most of the PII there is usernames and handles, where telling a person apart from a project or organisation is often ambiguous.</p>
+
+    <h2 id="latency">Latency</h2>
+    <p>About 20 ms per 1,000 characters on a laptop CPU with the default fp32 model, and about 6 ms on a laptop GPU. An LLM call to Claude takes around 2,300 ms per 1,000 characters. The 51 MB int8 export is smaller but no faster on CPU.</p>
+
+    <h2 id="reproduce">Reproduce it</h2>
+    <p>The scorer, the runner, the model adapters and the <code>agent_traces</code> set are all in the GitHub repo.</p>
+    <ul class="readmore">
+      <li><a href="https://github.com/AgnostAI/agnost-pii/tree/main/benchmark">Scorer and data</a><span class="muted">benchmark/ on GitHub</span></li>
+      <li><a href="https://github.com/AgnostAI/agnost-pii/blob/main/docs/TECHNICAL.md#benchmark">Methodology</a><span class="muted">docs/TECHNICAL.md</span></li>
+      <li><a href="https://github.com/AgnostAI/agnost-pii/blob/main/docs/POLICY.md">Labelling policy</a><span class="muted">what counts as PII in the gold labels</span></li>
+    </ul>
+  </main>
+</div>
+
+<footer class="wrap wrap-wide footer">
+  <span>MIT · Made by <a href="https://agnost.ai">Agnost AI</a> · © Agnost Tech Inc</span>
+  <span>
+    <a href="https://github.com/AgnostAI/agnost-pii">GitHub</a>
+    <a href="https://pypi.org/project/agnost-pii/">PyPI</a>
+    <a href="https://www.npmjs.com/package/agnost-pii">npm</a>
+    <a href="https://huggingface.co/AgnostAI/agnost-pii">Hugging Face</a>
+  </span>
+</footer>
+<script src="../charts.js?v=18"></script>
+<script src="../toc.js?v=18"></script>
+</body>
+</html>
