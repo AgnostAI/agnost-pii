@@ -1,6 +1,6 @@
 {
   "name": "agnost-pii",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "PII redaction for Node/TypeScript agent traces: ONNX inference, deterministic validators, reversible pseudonymization, an OpenTelemetry SpanProcessor.",
   "keywords": [
     "pii",

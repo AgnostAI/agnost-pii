@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agnost-pii"
-version = "0.5.2"
+version = "0.5.3"
 description = "A 32M-parameter PII redactor for AI-agent traces: token-classification model + deterministic validators, OpenTelemetry integration, and reversible pseudonymization."
 readme = "README.md"
 license = "MIT"
