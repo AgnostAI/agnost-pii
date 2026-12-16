@@ -111,7 +111,8 @@ def field_rule(field, value, parent=None):
     tset = set(tokens)
 
     name_pair = "name" in tset and tset & {"first", "last", "full", "display", "given", "family", "middle"}
-    if tset & _PERSON_TOKENS or name_pair:
+    split_dob = "birth" in tset and "date" in tset  # birth_date, date_of_birth
+    if tset & _PERSON_TOKENS or name_pair or split_dob:
         if v.lower() in _EMPTY or len(v) > 200:
             return None
         return _person_category(tokens)

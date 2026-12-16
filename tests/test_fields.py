@@ -47,6 +47,22 @@ class FieldRuleTest(unittest.TestCase):
         self.assertEqual(field_rule("id", "u_42", parent="user"), "ID_NUMBER")
         self.assertEqual(field_rule("id", "msg_1", parent="message"), KEEP)
 
+class BirthDateTest(unittest.TestCase):
+    def test_split_birth_date_is_dob(self):
+        for field in ["birth_date", "birthDate", "date_of_birth", "dateOfBirth", "customer.birth_date"]:
+            with self.subTest(field=field):
+                self.assertEqual(field_rule(field, "1990-04-12"), "DOB")
+
+    def test_birth_without_date_is_not_dob(self):
+        for field in ["birth_place", "birth_city", "birth_country", "birth_year", "birth_name",
+                      "birth_weight", "birth_order"]:
+            with self.subTest(field=field):
+                self.assertIsNone(field_rule(field, "7"))
+
+    def test_date_without_birth_is_not_dob(self):
+        self.assertIsNone(field_rule("created_date", "2024-01-02"))
+        self.assertIsNone(field_rule("date", "2024-01-02"))
+
 
 class FieldRulesInPipelinesTest(unittest.TestCase):
     @classmethod
