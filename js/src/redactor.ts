@@ -2,7 +2,7 @@
  * spans. See README.md for usage. */
 import path from "node:path";
 import { Predictor, type ModelSpan, type ScoredModelSpan } from "./predictor.js";
-import { Validators, DEFAULT_VALIDATORS, type ValidatorName } from "./validators.js";
+import { Validators, DEFAULT_VALIDATORS, secretPair, type ValidatorName } from "./validators.js";
 import { KEEP, fieldRule, hardPii, joinField, shouldScanNumber } from "./fields.js";
 
 export { DEFAULT_VALIDATORS };
@@ -69,6 +69,15 @@ function trimSpans<T extends [number, number, ...unknown[]]>(text: string, spans
     out.push(copy);
   }
   return out;
+}
+
+/** One span over the whole value, whitespace-trimmed. */
+function wholeValueSpan(text: string, cat: string): ScoredRedactSpan[] {
+  let s = 0;
+  let e = text.length;
+  while (s < e && isSpace(text[s])) s += 1;
+  while (e > s && isSpace(text[e - 1])) e -= 1;
+  return s < e ? [[s, e, cat, 1.0]] : [];
 }
 
 const NAME_WORD = /^[A-Z][a-z]+(?:[-'][A-Z]?[a-z]+)?/;
@@ -231,11 +240,7 @@ export class Redactor {
     else rule = fieldRule(field, text, parent);
     if (rule === null) return null;
     if (rule === KEEP) return [];
-    let s = 0;
-    let e = text.length;
-    while (s < e && isSpace(text[s])) s += 1;
-    while (e > s && isSpace(text[e - 1])) e -= 1;
-    return s < e ? [[s, e, rule, 1.0]] : [];
+    return wholeValueSpan(text, rule);
   }
 
   /** Whole-word occurrences of `denyTerms`, as validator-strength spans. */
@@ -255,9 +260,10 @@ export class Redactor {
   }
 
   /** Detection for one string: field rules, else model + validators + deny
-   * terms; then allow terms. */
-  private async detect(text: string, field: string | null, parent: string | null): Promise<ScoredRedactSpan[]> {
-    const ruled = this.fieldSpans(text, field, parent);
+   * terms; then allow terms. `secret`: the value of a cookie or credential
+   * `{"name", "value"}` entry, redacted whole. */
+  private async detect(text: string, field: string | null, parent: string | null, secret = false): Promise<ScoredRedactSpan[]> {
+    const ruled = secret ? wholeValueSpan(text, "SECRET") : this.fieldSpans(text, field, parent);
     let spans: ScoredRedactSpan[];
     if (ruled !== null) {
       const deny = this.denySpans(text);
@@ -363,7 +369,8 @@ export class Redactor {
     counters: Record<string, number>,
     seen: Record<string, number>,
     key: string | null = null,
-    parent: string | null = null
+    parent: string | null = null,
+    secret = false
   ): Promise<unknown> {
     if (typeof value === "string") {
       let decoded: unknown = null;
@@ -379,7 +386,7 @@ export class Redactor {
         const redactedObj = await this.redactValueRec(decoded, placeholderFmt, counters, seen, key, parent);
         return JSON.stringify(redactedObj);
       }
-      const spans = await this.detect(value, key, parent);
+      const spans = await this.detect(value, key, parent, secret);
       const spans3: RedactSpan[] = spans.map(([s, e, c]) => [s, e, c]);
       return this.applySpans(value, spans3, placeholderFmt, counters, seen);
     }
@@ -390,8 +397,9 @@ export class Redactor {
     }
     if (value !== null && typeof value === "object") {
       const out: Record<string, unknown> = {};
+      const pair = secretPair(value as Record<string, unknown>, key);
       for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-        out[k] = await this.redactValueRec(v, placeholderFmt, counters, seen, k, key);
+        out[k] = await this.redactValueRec(v, placeholderFmt, counters, seen, k, key, pair && k === "value");
       }
       return out;
     }

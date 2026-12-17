@@ -46,6 +46,62 @@ KV_SECRET_RX = re.compile(
 )
 AUTH_HEADER_RX = re.compile(r"(?i)\bAuthorization:\s*(Bearer|Basic)\s+([A-Za-z0-9+/_.=\-]{8,})")
 
+# `{"name": ..., "value": ...}` entries: browser cookies (Playwright, CDP, HAR)
+# and similar lists. The value's own key is just "value", so the name and the
+# cookie attributes next to it are the only sign that it is a secret.
+_PAIR_SECRET_WORDS = {"token", "secret", "password", "passwd", "pwd", "auth", "cookie", "session",
+                      "sess", "sid", "csrf", "xsrf", "jwt", "credential", "credentials", "apikey"}
+_PAIR_SECRET_PARTS = ("session", "sessid", "csrf", "xsrf")  # JSESSIONID, PHPSESSID, csrftoken
+_COOKIE_KEYS = {"domain", "httponly", "samesite"}
+_TOKEN_VALUE_RX = re.compile(r"(?=[^0-9]*[0-9])(?=[^A-Za-z]*[A-Za-z])[A-Za-z0-9+/=_.%:~\-]{16,4096}")
+_FLAT_OBJECT_RX = re.compile(r"\{[^{}]*\}")
+_JSON_KEY_RX = re.compile(r'(\\?)"([^"\\]{1,64})\1"\s*:')
+_JSON_PAIR_FIELD_RX = re.compile(r'(\\?)"(name|value)\1"\s*:\s*\1"([^"\\]*)\1"')
+_ARRAY_KEY_RX = re.compile(r'(\\?)"([^"\\]{1,64})\1"\s*:\s*$')
+
+
+def _array_key(text, start):
+    """The key of the JSON array the object at `start` sits in, if any
+    (`"cookies": [{...}, {...}]`)."""
+    before = text[max(0, start - 4096):start]
+    i = before.rfind("[")
+    if i == -1 or "]" in before[i:]:
+        return None
+    m = _ARRAY_KEY_RX.search(before[max(0, i - 80):i])
+    return m.group(2) if m else None
+
+
+def _words(name):
+    return [w for w in re.split(r"[^a-z0-9]+", re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", str(name)).lower()) if w]
+
+
+def _secret_name(name):
+    """`auth_token`, `session_id`, `XSRF-TOKEN`, `PHPSESSID`; not `auth_method`
+    or `token_type` (the last word decides)."""
+    words = _words(name)
+    if not words:
+        return False
+    last = words[-1]
+    return (last in _PAIR_SECRET_WORDS or any(p in last for p in _PAIR_SECRET_PARTS)
+            or (last in ("id", "key") and bool(set(words) & _PAIR_SECRET_WORDS)))
+
+
+def secret_pair(obj, parent=None):
+    """True if `obj` is a `{"name": ..., "value": ...}` entry holding a
+    credential: it is a cookie (has `domain`, `httpOnly` or `sameSite`, or
+    sits under a `cookies` key) or its name marks a secret (`session`, `sid`,
+    `csrf_token`), and the value looks like a token (16+ characters with
+    letters and digits, no spaces). `{"name": "theme", "value": "dark"}` and
+    `{"name": "session", "value": "morning"}` don't count."""
+    name, value = obj.get("name"), obj.get("value")
+    if not isinstance(name, str) or not isinstance(value, str) or not _TOKEN_VALUE_RX.fullmatch(value):
+        return False
+    if _secret_name(name):
+        return True
+    if parent and set(_words(parent)) & {"cookie", "cookies"}:
+        return True
+    return any(str(k).lower() in _COOKIE_KEYS for k in obj)
+
 # Spoken-digit normalization: commercial voice-PII systems (Deepgram, ASAPP, Trustera
 # arXiv:2303.09438) solve "eight nine four eight" / "double oh seven" style spoken
 # numbers with a normalize-before-tag pass rather than expecting a token classifier to
@@ -227,7 +283,7 @@ class Validators:
     """Validator set; `enabled` selects which rules run."""
 
     ALL = ["email", "ipv4", "ipv6", "mac", "jwt", "iban", "ssn", "card", "key_prefix",
-           "pem", "cred_url", "kv_secret", "auth_header", "spoken_digits", "last4_field"]
+           "pem", "cred_url", "kv_secret", "auth_header", "spoken_digits", "last4_field", "secret_pair"]
 
     def __init__(self, enabled=None):
         self.enabled = set(enabled) if enabled is not None else set(self.ALL)
@@ -325,5 +381,20 @@ class Validators:
         if "last4_field" in on:
             for m in LAST4_FIELD_RX.finditer(text):
                 spans.append((m.start(1), m.end(1), "ID_NUMBER"))
+
+        if "secret_pair" in on and '"value' in text:
+            # Flat JSON objects, plain or escaped inside a JSON string.
+            for obj in _FLAT_OBJECT_RX.finditer(text):
+                body = obj.group(0)
+                entry = {m.group(2): None for m in _JSON_KEY_RX.finditer(body)}
+                found = {}
+                for m in _JSON_PAIR_FIELD_RX.finditer(body):
+                    found.setdefault(m.group(2), m)
+                if len(found) < 2:
+                    continue
+                entry.update(name=found["name"].group(3), value=found["value"].group(3))
+                if secret_pair(entry, _array_key(text, obj.start())):
+                    v = found["value"]
+                    spans.append((obj.start() + v.start(3), obj.start() + v.end(3), "SECRET"))
 
         return spans

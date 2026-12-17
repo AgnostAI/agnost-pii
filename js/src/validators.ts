@@ -33,6 +33,58 @@ const CRED_URL_RX = /\b[a-zA-Z][a-zA-Z0-9+.\-]*:\/\/[^\s/@]+:[^\s/@]+@[^\s/'"<>]
 const KV_SECRET_RX = /\b(?:password|passwd|pwd|token|secret|api[_-]?key|authorization|auth)\s*[:=]\s*(?:['"]?([A-Za-z0-9+/_\-.=]{6,})['"]?)/gi;
 const AUTH_HEADER_RX = /\bAuthorization:\s*(Bearer|Basic)\s+([A-Za-z0-9+/_.=\-]{8,})/gi;
 
+// `{"name": ..., "value": ...}` entries: browser cookies (Playwright, CDP, HAR)
+// and similar lists. The value's own key is just "value", so the name and the
+// cookie attributes next to it are the only sign that it is a secret.
+const PAIR_SECRET_WORDS = new Set(["token", "secret", "password", "passwd", "pwd", "auth", "cookie", "session",
+  "sess", "sid", "csrf", "xsrf", "jwt", "credential", "credentials", "apikey"]);
+const PAIR_SECRET_PARTS = ["session", "sessid", "csrf", "xsrf"]; // JSESSIONID, PHPSESSID, csrftoken
+const COOKIE_KEYS = new Set(["domain", "httponly", "samesite"]);
+const TOKEN_VALUE_RX = /^(?=[^0-9]*[0-9])(?=[^A-Za-z]*[A-Za-z])[A-Za-z0-9+/=_.%:~\-]{16,4096}$/;
+const FLAT_OBJECT_RX = /\{[^{}]*\}/g;
+const JSON_KEY_RX = /(\\?)"([^"\\]{1,64})\1"\s*:/g;
+const JSON_PAIR_FIELD_RX = /(\\?)"(name|value)\1"\s*:\s*\1"([^"\\]*)\1"/dg;
+const ARRAY_KEY_RX = /(\\?)"([^"\\]{1,64})\1"\s*:\s*$/;
+
+/** The key of the JSON array the object at `start` sits in, if any
+ * (`"cookies": [{...}, {...}]`). */
+function arrayKey(text: string, start: number): string | null {
+  const before = text.slice(Math.max(0, start - 4096), start);
+  const i = before.lastIndexOf("[");
+  if (i === -1 || before.slice(i).includes("]")) return null;
+  const m = ARRAY_KEY_RX.exec(before.slice(Math.max(0, i - 80), i));
+  return m ? m[2] : null;
+}
+
+function words(name: string): string[] {
+  return name.replace(/(?<=[a-z0-9])(?=[A-Z])/g, "_").toLowerCase().split(/[^a-z0-9]+/).filter((w) => w);
+}
+
+/** `auth_token`, `session_id`, `XSRF-TOKEN`, `PHPSESSID`; not `auth_method`
+ * or `token_type` (the last word decides). */
+function secretName(name: string): boolean {
+  const w = words(name);
+  if (w.length === 0) return false;
+  const last = w[w.length - 1];
+  return PAIR_SECRET_WORDS.has(last) || PAIR_SECRET_PARTS.some((p) => last.includes(p))
+    || ((last === "id" || last === "key") && w.some((x) => PAIR_SECRET_WORDS.has(x)));
+}
+
+/** True if `obj` is a `{"name": ..., "value": ...}` entry holding a
+ * credential: it is a cookie (has `domain`, `httpOnly` or `sameSite`, or sits
+ * under a `cookies` key) or its name marks a secret (`session`, `sid`,
+ * `csrf_token`), and the value looks like a token (16+ characters with
+ * letters and digits, no spaces). `{"name": "theme", "value": "dark"}` and
+ * `{"name": "session", "value": "morning"}` don't count. Same rule as the
+ * Python package's `secret_pair`. */
+export function secretPair(obj: Record<string, unknown>, parent?: string | null): boolean {
+  const { name, value } = obj;
+  if (typeof name !== "string" || typeof value !== "string" || !TOKEN_VALUE_RX.test(value)) return false;
+  if (secretName(name)) return true;
+  if (parent && words(parent).some((w) => w === "cookie" || w === "cookies")) return true;
+  return Object.keys(obj).some((k) => COOKIE_KEYS.has(k.toLowerCase()));
+}
+
 const _DIGIT_WORDS: Record<string, string> = {
   zero: "0", oh: "0", o: "0", one: "1", two: "2", to: "2", too: "2",
   three: "3", four: "4", for: "4", five: "5", six: "6", seven: "7",
@@ -100,7 +152,7 @@ export function ibanMod97Ok(sIn: string): boolean {
 
 export const ALL_VALIDATORS = [
   "email", "ipv4", "ipv6", "mac", "jwt", "iban", "ssn", "card", "key_prefix",
-  "pem", "cred_url", "kv_secret", "auth_header", "spoken_digits", "last4_field",
+  "pem", "cred_url", "kv_secret", "auth_header", "spoken_digits", "last4_field", "secret_pair",
 ] as const;
 export type ValidatorName = (typeof ALL_VALIDATORS)[number];
 
@@ -121,7 +173,7 @@ function matchAll(rx: RegExp, text: string): RegExpExecArray[] {
  * `enabledValidators` to override. */
 export const DEFAULT_VALIDATORS: readonly ValidatorName[] = [
   "email", "key_prefix", "jwt", "iban", "spoken_digits", "card",
-  "ipv4", "cred_url", "ssn", "mac", "kv_secret", "last4_field",
+  "ipv4", "cred_url", "ssn", "mac", "kv_secret", "last4_field", "secret_pair",
 ];
 
 export class Validators {
@@ -216,6 +268,23 @@ export class Validators {
         if (m[1] === undefined) continue;
         const localIdx = findGroup1Span(m[0], m[1]);
         spans.push([m.index + localIdx[0], m.index + localIdx[1], "ID_NUMBER"]);
+      }
+    }
+    if (on.has("secret_pair") && text.includes('"value')) {
+      // Flat JSON objects, plain or escaped inside a JSON string.
+      for (const obj of matchAll(FLAT_OBJECT_RX, text)) {
+        const body = obj[0];
+        const entry: Record<string, unknown> = {};
+        for (const m of matchAll(JSON_KEY_RX, body)) entry[m[2]] = null;
+        const found: Record<string, RegExpExecArray> = {};
+        for (const m of matchAll(JSON_PAIR_FIELD_RX, body)) found[m[2]] ??= m;
+        if (!found.name || !found.value) continue;
+        entry.name = found.name[3];
+        entry.value = found.value[3];
+        if (secretPair(entry, arrayKey(text, obj.index))) {
+          const [s, e] = found.value.indices![3]!;
+          spans.push([obj.index + s, obj.index + e, "SECRET"]);
+        }
       }
     }
     return spans;

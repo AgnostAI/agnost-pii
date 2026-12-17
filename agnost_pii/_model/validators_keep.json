@@ -11,6 +11,7 @@
   "ssn",
   "mac",
   "kv_secret",
-  "last4_field"
+  "last4_field",
+  "secret_pair"
  ]
 }
