@@ -93,6 +93,31 @@ test("redactValue uses field names", async () => {
   assert.ok(!args.customer_name.includes("Jane Doe"));
 });
 
+test("cookie values in name/value entries are redacted, ordinary pairs are not", async () => {
+  const auth = "6f1ed002ab5595859014ebf0951522d9e6b3ff8a";
+  const sid = "9b74c9897bac770ffc029102a200c5de2f1a0c7e";
+  const setCookies = {
+    tool: "browser.set_cookies",
+    args: { cookies: [
+      { name: "auth_token", value: auth, domain: ".x.com" },
+      { name: "ct0", value: sid, url: "https://x.com" },
+    ] },
+  };
+  const { redactedText } = await redactor.redact(JSON.stringify(setCookies));
+  assert.ok(!redactedText.includes(auth) && !redactedText.includes(sid));
+  const out = await redactor.redactValue(setCookies);
+  assert.deepEqual(out.args.cookies.map((c) => c.value), ["[SECRET_1]", "[SECRET_2]"]);
+  assert.equal((await redactor.redactValue({ name: "session", value: sid })).value, "[SECRET_1]");
+
+  const benign = [
+    { name: "theme", value: "dark" },
+    { name: "session", value: "morning" },
+    { name: "auth_method", value: "oauth2_client_credentials" },
+  ];
+  assert.deepEqual(await redactor.redactValue(benign), benign);
+  assert.equal((await redactor.redact(JSON.stringify(benign))).redactedText, JSON.stringify(benign));
+});
+
 test("OTel processor uses attribute names", async () => {
   const exporter = new InMemorySpanExporter();
   const processor = await PIIRedactingSpanProcessor.create({ redactor, next: new SimpleSpanProcessor(exporter) });

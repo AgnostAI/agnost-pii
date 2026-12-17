@@ -26,6 +26,7 @@ import unicodedata
 from pathlib import Path
 from . import _safe_json
 
+from ._model.validators import secret_pair
 from .audit import AuditLogger
 from .fields import KEEP, field_rule, should_scan_number
 
@@ -737,7 +738,8 @@ class Redactor:
             spans = self._merge(text, model_spans, validator_spans)
         return self._apply_spans(text, spans, placeholder_fmt, counters, seen)
 
-    def _redact_value_rec(self, value, placeholder_fmt, counters, seen, depth=0, doc_id=None, key=None, parent=None):
+    def _redact_value_rec(self, value, placeholder_fmt, counters, seen, depth=0, doc_id=None, key=None, parent=None,
+                          secret=False):
         if isinstance(value, (dict, list, tuple)) and depth > _MAX_TREE_DEPTH:
             return self._redact_opaque_blob(value, placeholder_fmt, counters, seen, doc_id=doc_id)
         if isinstance(value, str):
@@ -751,7 +753,8 @@ class Redactor:
             if isinstance(decoded, (dict, list)):
                 redacted_obj = self._redact_value_rec(decoded, placeholder_fmt, counters, seen, depth + 1, doc_id=doc_id, key=key, parent=parent)
                 return _safe_json.dumps(redacted_obj)
-            ruled = self._field_spans(value, key, parent)
+            # `secret`: the value of a cookie or credential `{"name", "value"}` entry.
+            ruled = _whole_value_span(value, "SECRET") if secret else self._field_spans(value, key, parent)
             if ruled is not None:
                 ruled = self._ruled_with_terms(value, ruled)
             if self.audit.enabled or ruled is not None:
@@ -764,8 +767,9 @@ class Redactor:
                 spans = self._merge(value, model_spans, validator_spans)
             return self._apply_spans(value, spans, placeholder_fmt, counters, seen)
         if isinstance(value, dict):
+            pair = secret_pair(value, key)
             return {k: self._redact_value_rec(v, placeholder_fmt, counters, seen, depth + 1, doc_id=doc_id,
-                                              key=k, parent=key)
+                                              key=k, parent=key, secret=pair and k == "value")
                     for k, v in value.items()}
         if isinstance(value, (list, tuple)):
             return type(value)(self._redact_value_rec(v, placeholder_fmt, counters, seen, depth + 1, doc_id=doc_id,
